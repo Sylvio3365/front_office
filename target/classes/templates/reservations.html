@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -46,6 +47,75 @@
 
         .content {
             padding: 30px;
+        }
+
+        .filter-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-filter {
+            padding: 8px 20px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn-filter:hover {
+            background-color: #5568d3;
+        }
+
+        .btn-reset {
+            padding: 8px 20px;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn-reset:hover {
+            background-color: #5a6268;
         }
 
         .alert {
@@ -109,6 +179,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <header>
@@ -125,22 +196,52 @@
                 <strong>Erreur!</strong> <span th:text="${error}"></span>
             </div>
 
-            <div th:if="${success and data != null and data.size() > 0}">
+            <!-- Filtre par date -->
+            <div class="filter-section">
+                <h3 style="margin-bottom: 15px; color: #333;">Filtrer par dates</h3>
+                <form class="filter-form" method="get" th:action="@{/reservations}">
+                    <div class="form-group">
+                        <label for="date1">Date de début:</label>
+                        <input type="date" id="date1" name="date1" th:value="${date1}">
+                    </div>
+                    <div class="form-group">
+                        <label for="date2">Date de fin:</label>
+                        <input type="date" id="date2" name="date2" th:value="${date2}">
+                    </div>
+                    <button type="submit" class="btn-filter">Filtrer</button>
+                    <button type="reset" class="btn-reset"
+                        onclick="document.location='/frontoffice/reservations'">Réinitialiser</button>
+                </form>
+            </div>
+
+            <!-- Corrigez cette partie : utiliser reservations au lieu de data -->
+            <div th:if="${success and reservations != null and reservations.size() > 0}">
                 <table>
                     <thead>
                         <tr>
-                            <th th:each="col : ${columns}" th:text="${col}"></th>
+                            <th>ID</th>
+                            <th>Client ID</th>
+                            <th>Hôtel ID</th>
+                            <th>Nombre de passagers</th>
+                            <th>Date d'arrivée</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:each="row : ${data}">
-                            <td th:each="col : ${columns}" th:text="${row[col]}"></td>
+                        <tr th:each="reservation : ${reservations}">
+                            <td th:text="${reservation.id}"></td>
+                            <td th:text="${reservation.idClient}"></td>
+                            <td th:text="${reservation.idHotel}"></td>
+                            <td th:text="${reservation.nbPassager}"></td>
+                            <!-- Formatage de la date ISO 8601 -->
+                            <td
+                                th:text="${#temporals.format(T(java.time.LocalDateTime).parse(reservation.dateheureArrive), 'dd/MM/yyyy HH:mm')}">
+                            </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
-            <div th:if="${success and (data == null or data.size() == 0)}" class="no-data">
+            <div th:if="${success and (reservations == null or reservations.size() == 0)}" class="no-data">
                 <p>Aucune réservation trouvée.</p>
             </div>
         </div>
@@ -150,4 +251,5 @@
         </div>
     </div>
 </body>
+
 </html>

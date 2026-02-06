@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -178,6 +179,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <header>
@@ -207,26 +209,39 @@
                         <input type="date" id="date2" name="date2" th:value="${date2}">
                     </div>
                     <button type="submit" class="btn-filter">Filtrer</button>
-                    <button type="reset" class="btn-reset" onclick="document.location='/frontoffice/reservations'">Réinitialiser</button>
+                    <button type="reset" class="btn-reset"
+                        onclick="document.location='/frontoffice/reservations'">Réinitialiser</button>
                 </form>
             </div>
 
-            <div th:if="${success and data != null and data.size() > 0}">
+            <!-- Corrigez cette partie : utiliser reservations au lieu de data -->
+            <div th:if="${success and reservations != null and reservations.size() > 0}">
                 <table>
                     <thead>
                         <tr>
-                            <th th:each="col : ${columns}" th:text="${col}"></th>
+                            <th>ID</th>
+                            <th>Client ID</th>
+                            <th>Nom Hôtel</th>
+                            <th>Nombre de passagers</th>
+                            <th>Date d'arrivée</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:each="row : ${data}">
-                            <td th:each="col : ${columns}" th:text="${row[col]}"></td>
+                        <tr th:each="reservation : ${reservations}">
+                            <td th:text="${reservation.id}"></td>
+                            <td th:text="${reservation.idClient}"></td>
+                            <td th:text="${reservation.nomHotel}"></td>
+                            <td th:text="${reservation.nbPassager}"></td>
+                            <!-- Formatage de la date ISO 8601 -->
+                            <td
+                                th:text="${#temporals.format(T(java.time.LocalDateTime).parse(reservation.dateheureArrive), 'dd/MM/yyyy HH:mm')}">
+                            </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
-            <div th:if="${success and (data == null or data.size() == 0)}" class="no-data">
+            <div th:if="${success and (reservations == null or reservations.size() == 0)}" class="no-data">
                 <p>Aucune réservation trouvée.</p>
             </div>
         </div>
@@ -236,4 +251,5 @@
         </div>
     </div>
 </body>
+
 </html>

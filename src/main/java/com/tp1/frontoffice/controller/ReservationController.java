@@ -27,33 +27,42 @@ public class ReservationController {
         try {
             // Construire l'URL avec les paramètres de filtre
             String backofficeUrl = "http://localhost:8181/tp1_back_office/reservations";
-            
+
             if (date1 != null && !date1.isEmpty() && date2 != null && !date2.isEmpty()) {
+                // Formater les dates pour correspondre au format attendu par le back-end
                 backofficeUrl += "?date1=" + date1 + "&date2=" + date2;
             }
-            
+
             Map<String, Object> response = restTemplate.getForObject(backofficeUrl, Map.class);
-            
-            // Récupérer les données
-            List<LinkedHashMap<String, String>> reservations = 
-                (List<LinkedHashMap<String, String>>) response.get("reservations");
-            
-            // Extraire les colonnes depuis les clés du premier enregistrement
-            String[] columns = null;
-            if (reservations != null && !reservations.isEmpty()) {
-                columns = reservations.get(0).keySet().toArray(new String[0]);
+
+            System.out.println(response);
+            // Vérifier si la réponse est réussie
+            Boolean success = (Boolean) response.get("success");
+
+            if (success != null && success) {
+                // Récupérer le data object
+                Map<String, Object> data = (Map<String, Object>) response.get("data");
+
+                // Récupérer les réservations depuis data.reservations
+                List<LinkedHashMap<String, Object>> reservations = (List<LinkedHashMap<String, Object>>) data
+                        .get("reservations");
+
+                model.addAttribute("reservations", reservations);
+                model.addAttribute("success", true);
+            } else {
+                model.addAttribute("success", false);
+                model.addAttribute("error", "Erreur lors de la récupération des réservations");
             }
-            
-            model.addAttribute("columns", columns);
-            model.addAttribute("data", reservations);
+
             model.addAttribute("date1", date1);
             model.addAttribute("date2", date2);
-            model.addAttribute("success", true);
+
         } catch (Exception e) {
             model.addAttribute("success", false);
             model.addAttribute("error", "Erreur lors de la récupération des réservations: " + e.getMessage());
+            e.printStackTrace();
         }
-        
+
         return "reservations";
     }
 
@@ -62,4 +71,3 @@ public class ReservationController {
         return "redirect:/reservations";
     }
 }
-
