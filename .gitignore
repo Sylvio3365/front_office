@@ -1,0 +1,17 @@
+# Build output
+target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.class
+
+# Maven
+*.jar
+*.war
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
